@@ -12,6 +12,7 @@ return new class extends Migration {
             $table->string('firstname', 20);
             $table->string('lastname', 20);
             $table->string('address');
+            $table->json('images')->nullable();
             $table->timestamps();
         });
     }

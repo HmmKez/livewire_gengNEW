@@ -9,7 +9,7 @@ class Room extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['room_number', 'capacity', 'price', 'renter_id'];
+    protected $fillable = ['room_number', 'capacity', 'price', 'renter_id','images'];
 
     public function renter()
     {

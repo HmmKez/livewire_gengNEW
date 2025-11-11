@@ -17,6 +17,7 @@ return new class extends Migration
                   ->constrained('renters') // references 'id' automatically
                   ->nullOnDelete(); // use ->nullOnDelete() instead of onDelete('set null')
             $table->timestamps();
+            $table->json('images')->nullable();
         });
         
     }

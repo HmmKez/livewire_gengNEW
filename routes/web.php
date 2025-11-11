@@ -6,12 +6,16 @@ use App\Livewire\Settings\Profile;
 use App\Livewire\Settings\TwoFactor;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
+use App\Livewire\Unitra\PropertyPage;
+use App\Livewire\Unitra\RoomPage;
+use App\Livewire\Unitra\Welcome; 
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', Welcome::class)->name('home');
 
-Route::view('dashboard', 'dashboard')
+Route::get('property',PropertyPage::class)->name('unitra.propertypage');
+Route::get('room',RoomPage::class)->name('unitra.room');
+
+Route::redirect('dashboard', '/') // Redirects the /dashboard URL to the root
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 

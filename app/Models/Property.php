@@ -16,6 +16,7 @@ class Property extends Model
         'description',
         'monthly_rate',
         'status',
+        'images',
     ];
 
     /**
