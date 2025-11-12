@@ -13,11 +13,13 @@ use App\Livewire\Unitra\TenantProfile;
 use App\Livewire\Unitra\PropertyRooms;
 use App\Livewire\Unitra\AddRoom;
 use Illuminate\Support\Facades\Route;
+use App\Livewire\Unitra\RoomsList;
 
 // Public routes (no authentication required)
 Route::get('/', Welcome::class)->name('home');
 Route::get('properties', PropertyPage::class)->name('unitra.propertypage');
 Route::get('properties/{property}/rooms', PropertyRooms::class)->name('unitra.property.rooms');
+Route::get('rooms', RoomsList::class)->name('unitra.rooms'); // Add this line
 Route::get('room/{room}', RoomPage::class)->name('unitra.room');
 
 // Protected routes (require authentication)

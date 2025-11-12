@@ -11,7 +11,7 @@ class TenantProfile extends Component
 {
     public $user;
     public $properties;
-    public $activeSection = 'dashboard'; // dashboard, create-asset, my-properties, etc.
+    public $activeSection = 'dashboard';
     
     // Create Asset Form Fields
     public $property_name;
@@ -67,7 +67,7 @@ class TenantProfile extends Component
 
         session()->flash('message', 'Asset created successfully!');
         $this->reset(['property_name', 'address', 'description', 'status', 'images', 'room_number', 'capacity', 'price']);
-        $this->properties = $this->user->properties()->with('rooms')->get(); // Refresh properties
+        $this->properties = $this->user->properties()->with('rooms')->get();
     }
 
     public function render()

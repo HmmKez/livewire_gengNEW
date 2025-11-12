@@ -11,7 +11,9 @@ class RoomsList extends Component
 
     public function mount()
     {
-        $this->rooms = Room::with(['property', 'renter'])->get();
+        $this->rooms = Room::with(['property', 'renter'])
+            ->whereNull('renter_id') // Only show available rooms
+            ->get();
     }
 
     public function render()

@@ -1,269 +1,233 @@
 @section('title', 'Tenant Dashboard')
 
 <div class="min-h-screen bg-gray-100">
-    {{-- Top Navbar --}}
-    <nav class="bg-white shadow-lg">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="flex justify-between items-center py-4">
-                <div class="flex items-center">
-                    <h1 class="text-2xl font-bold text-gray-800">UNITRA</h1>
-                </div>
-                <div class="flex items-center space-x-4">
-                    <span class="text-gray-700">Welcome, {{ $user->name }}</span>
-                    <div class="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center text-white font-bold">
-                        {{ strtoupper(substr($user->name, 0, 1)) }}
+    <!-- Main Layout Container -->
+    <div class="flex">
+        <!-- Sidebar (Not Fixed) -->
+        <div class="w-64 bg-white min-h-screen shadow-lg">
+            <div class="p-6 border-b border-gray-200">
+                <!-- User Profile -->
+                <div class="flex items-center space-x-4 mb-6">
+                    <div class="w-16 h-16 bg-black rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold text-xl">
+                            {{ strtoupper(substr($user->name, 0, 2)) }}
+                        </span>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-gray-900 text-lg">{{ $user->name }}</h2>
+                        <div class="flex items-center">
+                            <span class="text-yellow-400 text-lg">★</span>
+                            <span class="text-gray-600 text-sm ml-1">4.8</span>
+                        </div>
                     </div>
                 </div>
             </div>
+
+            <!-- Navigation Menu -->
+            <nav class="mt-4">
+                <a wire:click="showSection('dashboard')" 
+                   class="block px-6 py-4 text-gray-700 hover:bg-gray-100 cursor-pointer transition duration-200 {{ $activeSection === 'dashboard' ? 'bg-gray-100 border-r-4 border-blue-500' : '' }}">
+                    <span class="text-lg">📊</span>
+                    <span class="ml-3 font-medium">Dashboard</span>
+                </a>
+                <a class="block px-6 py-4 text-gray-700 hover:bg-gray-100 cursor-pointer transition duration-200">
+                    <span class="text-lg">📅</span>
+                    <span class="ml-3 font-medium">Booking</span>
+                </a>
+                <a class="block px-6 py-4 text-gray-700 hover:bg-gray-100 cursor-pointer transition duration-200">
+                    <span class="text-lg">👥</span>
+                    <span class="ml-3 font-medium">Renters</span>
+                </a>
+                <a class="block px-6 py-4 text-gray-700 hover:bg-gray-100 cursor-pointer transition duration-200">
+                    <span class="text-lg">🏠</span>
+                    <span class="ml-3 font-medium">Rooms</span>
+                </a>
+                <a class="block px-6 py-4 text-gray-700 hover:bg-gray-100 cursor-pointer transition duration-200">
+                    <span class="text-lg">📊</span>
+                    <span class="ml-3 font-medium">Activity Logs</span>
+                </a>
+                <a wire:click="showSection('create-asset')" 
+                   class="block px-6 py-4 text-gray-700 hover:bg-gray-100 cursor-pointer transition duration-200 {{ $activeSection === 'create-asset' ? 'bg-gray-100 border-r-4 border-blue-500' : '' }}">
+                    <span class="text-lg">➕</span>
+                    <span class="ml-3 font-medium">Add assets</span>
+                </a>
+                <a wire:click="showSection('my-properties')" 
+                   class="block px-6 py-4 text-gray-700 hover:bg-gray-100 cursor-pointer transition duration-200 {{ $activeSection === 'my-properties' ? 'bg-gray-100 border-r-4 border-blue-500' : '' }}">
+                    <span class="text-lg">🏠</span>
+                    <span class="ml-3 font-medium">Properties</span>
+                </a>
+                <form method="POST" action="{{ route('logout') }}" class="mt-8 border-t border-gray-200 pt-4">
+                    @csrf
+                    <button type="submit" class="block w-full text-left px-6 py-4 text-gray-700 hover:bg-red-50 hover:text-red-700 cursor-pointer transition duration-200">
+                        <span class="text-lg">🚪</span>
+                        <span class="ml-3 font-medium">Logout</span>
+                    </button>
+                </form>
+            </nav>
         </div>
-    </nav>
 
-    <div class="max-w-7xl mx-auto px-4 py-6">
-        <div class="flex flex-col md:flex-row gap-6">
-            {{-- Sidebar --}}
-            <div class="w-full md:w-64 bg-white rounded-lg shadow-lg p-6">
-                {{-- User Profile Card --}}
-                <div class="text-center mb-8">
-                    <div class="w-20 h-20 bg-purple-600 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-3">
-                        {{ strtoupper(substr($user->name, 0, 1)) }}
+        <!-- Main Content Area -->
+        <div class="flex-1 p-6">
+            <!-- Dashboard Section -->
+            @if($activeSection === 'dashboard')
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-8">Dashboard</h1>
+                
+                <!-- Property Cards Grid (Matches Reference Image) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    @foreach($properties as $property)
+                    <div class="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
+                        <div class="h-48 bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                            <span class="text-white text-2xl font-bold">{{ $property->property_name }}</span>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ $property->property_name }}</h3>
+                            <p class="text-2xl font-bold text-gray-900 mb-2">
+                                ₱{{ number_format($property->rooms->first()->price ?? 0, 0) }}
+                            </p>
+                            <p class="text-gray-600 text-sm">for 2 nights</p>
+                        </div>
                     </div>
-                    <h2 class="text-xl font-bold text-gray-800">{{ $user->name }}</h2>
-                    <div class="flex items-center justify-center mt-1">
-                        <span class="text-yellow-500">★★★★★</span>
-                        <span class="text-gray-600 text-sm ml-1">4.8</span>
-                    </div>
-                </div>
-
-                {{-- Navigation --}}
-                <nav class="space-y-2">
-                    <button wire:click="showSection('dashboard')" 
-                            class="w-full text-left px-4 py-3 rounded-lg transition {{ $activeSection === 'dashboard' ? 'bg-purple-100 text-purple-700 border-l-4 border-purple-600' : 'text-gray-700 hover:bg-gray-100' }}">
-                        📊 Dashboard
-                    </button>
-                    <button wire:click="showSection('create-asset')" 
-                            class="w-full text-left px-4 py-3 rounded-lg transition {{ $activeSection === 'create-asset' ? 'bg-purple-100 text-purple-700 border-l-4 border-purple-600' : 'text-gray-700 hover:bg-gray-100' }}">
-                        ➕ Add Assets
-                    </button>
-                    <button wire:click="showSection('my-properties')" 
-                            class="w-full text-left px-4 py-3 rounded-lg transition {{ $activeSection === 'my-properties' ? 'bg-purple-100 text-purple-700 border-l-4 border-purple-600' : 'text-gray-700 hover:bg-gray-100' }}">
-                        🏠 My Properties
-                    </button>
-                    <button class="w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition">
-                        📅 Booking
-                    </button>
-                    <button class="w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition">
-                        👥 Renters
-                    </button>
-                    <button class="w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition">
-                        🏠 Rooms
-                    </button>
-                    <button class="w-full text-left px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition">
-                        📊 Activity Logs
-                    </button>
-                    <form method="POST" action="{{ route('logout') }}" class="pt-4 border-t">
-                        @csrf
-                        <button type="submit" class="w-full text-left px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 transition">
-                            🚪 Logout
-                        </button>
-                    </form>
-                </nav>
-            </div>
-
-            {{-- Main Content --}}
-            <div class="flex-1">
-                {{-- Dashboard Section --}}
-                @if($activeSection === 'dashboard')
-                <div class="bg-white rounded-lg shadow-lg p-6">
-                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Dashboard Overview</h2>
+                    @endforeach
                     
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                        <div class="bg-blue-50 p-4 rounded-lg">
-                            <h3 class="text-lg font-semibold text-blue-800">Total Properties</h3>
-                            <p class="text-3xl font-bold text-blue-600">{{ $properties->count() }}</p>
+                    <!-- Sample cards like in reference -->
+                    @for($i = $properties->count(); $i < 6; $i++)
+                    <div class="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
+                        <div class="h-48 bg-gradient-to-br from-green-500 to-blue-600 flex items-center justify-center">
+                            <span class="text-white text-2xl font-bold">Hotel {{ $i + 1 }}</span>
                         </div>
-                        <div class="bg-green-50 p-4 rounded-lg">
-                            <h3 class="text-lg font-semibold text-green-800">Total Rooms</h3>
-                            <p class="text-3xl font-bold text-green-600">
-                                {{ $properties->sum(function($property) { return $property->rooms->count(); }) }}
-                            </p>
-                        </div>
-                        <div class="bg-purple-50 p-4 rounded-lg">
-                            <h3 class="text-lg font-semibold text-purple-800">Occupied Rooms</h3>
-                            <p class="text-3xl font-bold text-purple-600">
-                                {{ $properties->sum(function($property) { 
-                                    return $property->rooms->whereNotNull('renter_id')->count(); 
-                                }) }}
-                            </p>
+                        <div class="p-4">
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">Hotel hotel</h3>
+                            <p class="text-2xl font-bold text-gray-900 mb-2">₱5,000</p>
+                            <p class="text-gray-600 text-sm">for 2 nights</p>
                         </div>
                     </div>
-
-                    {{-- Recent Properties --}}
-                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Recent Properties</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        @foreach($properties->take(6) as $property)
-                            <div class="border rounded-lg p-4 bg-white shadow-sm">
-                                <h4 class="font-semibold text-gray-800">{{ $property->property_name }}</h4>
-                                <p class="text-sm text-gray-600">{{ $property->address }}</p>
-                                <p class="text-sm text-green-600 font-semibold mt-2">
-                                    {{ $property->rooms->count() }} rooms
-                                </p>
-                            </div>
-                        @endforeach
-                        @if($properties->isEmpty())
-                            <div class="col-span-3 text-center py-8 text-gray-500">
-                                No properties yet. Create your first property!
-                            </div>
-                        @endif
-                    </div>
+                    @endfor
                 </div>
-                @endif
+            </div>
+            @endif
 
-                {{-- Create Asset Section --}}
-                @if($activeSection === 'create-asset')
-                <div class="bg-white rounded-lg shadow-lg p-6">
-                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Create New Asset</h2>
+            <!-- Create Asset Section -->
+            @if($activeSection === 'create-asset')
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-lg shadow-md border border-gray-200 p-8">
+                    <h1 class="text-3xl font-bold text-gray-900 mb-6">Add Assets</h1>
 
                     @if (session()->has('message'))
-                        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6" role="alert">
+                        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded">
                             <p>{{ session('message') }}</p>
                         </div>
                     @endif
 
-                    <form wire:submit.prevent="createAsset">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {{-- Property Details --}}
+                    <form wire:submit.prevent="createAsset" class="space-y-6">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <!-- Property Details -->
                             <div class="space-y-4">
-                                <h3 class="text-lg font-semibold text-gray-800 border-b pb-2">Property Details</h3>
+                                <h3 class="text-xl font-semibold text-gray-800 border-b pb-2">Property Information</h3>
                                 
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">Property Name *</label>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Property Name *</label>
                                     <input type="text" wire:model="property_name" 
-                                           class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500">
-                                    @error('property_name') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                                           class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                    @error('property_name') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">Address *</label>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Address *</label>
                                     <input type="text" wire:model="address" 
-                                           class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500">
-                                    @error('address') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                                           class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                    @error('address') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">Description *</label>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Description *</label>
                                     <textarea wire:model="description" rows="3"
-                                              class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
-                                    @error('description') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">Status *</label>
-                                    <select wire:model="status" 
-                                            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500">
-                                        <option value="active">Active</option>
-                                        <option value="inactive">Inactive</option>
-                                        <option value="maintenance">Maintenance</option>
-                                    </select>
-                                    @error('status') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                                              class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                    @error('description') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
                                 </div>
                             </div>
 
-                            {{-- Room Details --}}
+                            <!-- Room Details -->
                             <div class="space-y-4">
-                                <h3 class="text-lg font-semibold text-gray-800 border-b pb-2">Room Details</h3>
+                                <h3 class="text-xl font-semibold text-gray-800 border-b pb-2">Room Information</h3>
                                 
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">Room Number *</label>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Room Number *</label>
                                     <input type="text" wire:model="room_number" 
-                                           class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500">
-                                    @error('room_number') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                                           class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                    @error('room_number') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">Capacity *</label>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Capacity *</label>
                                     <input type="number" wire:model="capacity" min="1" max="50"
-                                           class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500">
-                                    @error('capacity') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                                           class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                    @error('capacity') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">Price per Month *</label>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Price per Month *</label>
                                     <div class="relative">
-                                        <span class="absolute left-3 top-2 text-gray-500">₱</span>
+                                        <span class="absolute left-3 top-3 text-gray-500">₱</span>
                                         <input type="number" wire:model="price" step="0.01" min="0"
-                                               class="w-full border border-gray-300 rounded-md pl-8 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                               class="w-full border border-gray-300 rounded-lg pl-10 pr-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                                     </div>
-                                    @error('price') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
-                                    <input type="url" wire:model="images" 
-                                           class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                                           placeholder="https://example.com/image.jpg">
+                                    @error('price') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
                                 </div>
                             </div>
                         </div>
 
-                        {{-- Submit Button --}}
-                        <div class="mt-8 pt-6 border-t">
+                        <!-- Submit Button -->
+                        <div class="flex justify-end space-x-4 pt-6 border-t">
                             <button type="submit" 
-                                    class="bg-purple-600 text-white px-6 py-3 rounded-md hover:bg-purple-700 transition font-semibold">
+                                    class="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition font-semibold">
                                 Create Asset
                             </button>
                             <button type="button" wire:click="showSection('dashboard')"
-                                    class="ml-3 bg-gray-300 text-gray-700 px-6 py-3 rounded-md hover:bg-gray-400 transition">
+                                    class="bg-gray-300 text-gray-700 px-8 py-3 rounded-lg hover:bg-gray-400 transition">
                                 Cancel
                             </button>
                         </div>
                     </form>
                 </div>
-                @endif
+            </div>
+            @endif
 
-                {{-- My Properties Section --}}
-                @if($activeSection === 'my-properties')
-                <div class="bg-white rounded-lg shadow-lg p-6">
-                    <h2 class="text-2xl font-bold text-gray-800 mb-6">My Properties</h2>
-                    
-                    @if($properties->count() > 0)
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
-                            @foreach($properties as $property)
-                                <div class="border rounded-lg overflow-hidden shadow-sm">
-                                    <div class="h-48 bg-gray-200">
-                                        @if($property->images && count($property->images) > 0)
-                                            <img src="{{ $property->images[0] }}" alt="{{ $property->property_name }}" class="w-full h-full object-cover">
-                                        @else
-                                            <div class="w-full h-full flex items-center justify-center text-gray-400">
-                                                No Image
-                                            </div>
-                                        @endif
-                                    </div>
-                                    <div class="p-4">
-                                        <h3 class="font-bold text-lg text-gray-800">{{ $property->property_name }}</h3>
-                                        <p class="text-gray-600 text-sm mb-2">{{ $property->address }}</p>
-                                        <div class="flex justify-between items-center text-sm">
-                                            <span class="text-green-600 font-semibold">{{ $property->rooms->count() }} rooms</span>
-                                            <span class="px-2 py-1 rounded-full text-xs 
-                                                {{ $property->status == 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                                {{ ucfirst($property->status) }}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
+            <!-- My Properties Section -->
+            @if($activeSection === 'my-properties')
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-8">Properties</h1>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    @foreach($properties as $property)
+                    <div class="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
+                        <div class="h-48 bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                            <span class="text-white text-2xl font-bold">{{ $property->property_name }}</span>
                         </div>
-                    @else
-                        <div class="text-center py-12">
-                            <p class="text-gray-500 text-lg mb-4">You haven't created any properties yet.</p>
+                        <div class="p-4">
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">{{ $property->property_name }}</h3>
+                            <p class="text-2xl font-bold text-gray-900 mb-2">
+                                ₱{{ number_format($property->rooms->first()->price ?? 0, 0) }}
+                            </p>
+                            <p class="text-gray-600 text-sm">for 2 nights</p>
+                        </div>
+                    </div>
+                    @endforeach
+                    
+                    @if($properties->isEmpty())
+                    <div class="col-span-full text-center py-12">
+                        <div class="bg-white rounded-lg shadow-md border border-gray-200 p-8">
+                            <p class="text-gray-500 text-lg mb-4">No properties found.</p>
                             <button wire:click="showSection('create-asset')" 
-                                    class="bg-purple-600 text-white px-6 py-2 rounded-md hover:bg-purple-700 transition">
+                                    class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-semibold">
                                 Create Your First Property
                             </button>
                         </div>
+                    </div>
                     @endif
                 </div>
-                @endif
             </div>
+            @endif
         </div>
     </div>
 </div>
