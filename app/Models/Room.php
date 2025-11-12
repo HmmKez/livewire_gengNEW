@@ -9,11 +9,21 @@ class Room extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['room_number', 'capacity', 'price', 'renter_id','images'];
+    protected $fillable = ['room_number', 'capacity', 'price', 'renter_id','images','property_id'];
+
+    protected $casts = [
+        'images' => 'array',
+        'price' => 'decimal:2', 
+    ];
 
     public function renter()
     {
         return $this->belongsTo(Renter::class);
+    }
+
+    public function property()
+    {
+        return $this->belongsTo(Property::class);
     }
 
     public function rentalTransactions()

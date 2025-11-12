@@ -4,20 +4,24 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
-    public function up(): void {
+return new class extends Migration
+{
+    public function up(): void
+    {
         Schema::create('properties', function (Blueprint $table) {
-            $table->id('prop_id');
+            $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->string('firstname', 20);
-            $table->string('lastname', 20);
+            $table->string('property_name');
             $table->string('address');
+            $table->text('description')->nullable();
+            $table->string('status')->default('active');
             $table->json('images')->nullable();
             $table->timestamps();
         });
     }
 
-    public function down(): void {
+    public function down(): void
+    {
         Schema::dropIfExists('properties');
     }
 };

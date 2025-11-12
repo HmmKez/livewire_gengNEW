@@ -18,6 +18,11 @@ return new class extends Migration
                   ->nullOnDelete(); // use ->nullOnDelete() instead of onDelete('set null')
             $table->timestamps();
             $table->json('images')->nullable();
+
+            $table->foreignId('property_id')
+                    ->nullable()
+                    ->constrained('properties')
+                    ->nullOnDelete();
         });
         
     }

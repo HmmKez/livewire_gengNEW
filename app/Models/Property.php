@@ -11,25 +11,22 @@ class Property extends Model
 
     protected $fillable = [
         'user_id',
-        'property_name',
-        'address',
-        'description',
-        'monthly_rate',
-        'status',
-        'images',
+        'property_name',  // Matches migration
+        'address',        // Matches migration  
+        'description',    // Matches migration
+        'status',         // Matches migration
+        'images',         // Matches migration
     ];
 
-    /**
-     * The user (landlord or owner) who owns the property.
-     */
+    protected $casts = [
+        'images' => 'array',
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Rooms that belong to this property.
-     */
     public function rooms()
     {
         return $this->hasMany(Room::class);

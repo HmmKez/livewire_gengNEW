@@ -11,12 +11,12 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = ['name', 'email', 'password'];
-
     protected $hidden = ['password', 'remember_token'];
 
-    public function tenantSetting()
+    // Remove the tenantSetting relationship
+    public function properties()
     {
-        return $this->hasOne(TenantSetting::class);
+        return $this->hasMany(Property::class);
     }
 
     public function rentalTransactions()
